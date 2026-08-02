@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NammaMLPDelivery</string>
+    <string name="title_activity_main">NammaMLPDelivery</string>
+    <string name="package_name">com.nammamlp.delivery</string>
+    <string name="custom_url_scheme">com.nammamlp.delivery</string>
+</resources>

@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #1B6B4F;
+  --color-brand-light: #2A8563;
+  --color-brand-dark: #124A37;
+  --color-brand-50: #EDF7F3;
+  --color-brand-100: #C9EAE0;
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* Apply Plus Jakarta Sans everywhere */
+:root {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Brand color utilities */
+.bg-brand { background-color: #1B6B4F; }
+.bg-brand-light { background-color: #2A8563; }
+.text-brand { color: #1B6B4F; }
+.border-brand { border-color: #1B6B4F; }
+.ring-brand { --tw-ring-color: #1B6B4F; }
+
+/* Active nav indicator */
+.nav-active { color: #1B6B4F; }
+
+/* Smooth theme transitions */
+*, *::before, *::after {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.1s ease;
+}
+
+/* Override transition for interactive elements */
+button, a {
+  transition: all 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn { animation: fadeIn 0.25s ease forwards; }
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow { animation: spinSlow 8s linear infinite; }
