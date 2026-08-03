@@ -16,7 +16,8 @@ dist/
 build/
 .next/
 out/
-lib/
+apps/functions/lib/
+!**/src/lib/**
 .firebase/
 
 # Optional npm cache directory
