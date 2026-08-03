@@ -170,6 +170,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       name: '🌍 Platform',
       items: [
         { id: 'explore_services', label: 'Explore Services Grid', icon: LayoutGrid, isNew: true },
+        { id: 'all_categories', label: 'All Categories', icon: LayoutGrid, isNew: true },
         { id: 'location', label: 'Delivery Zones', icon: Map },
         { id: 'modules', label: 'Modules', icon: Puzzle },
         { id: 'feature_flags', label: 'Feature Flags', icon: Flag },

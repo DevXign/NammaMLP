@@ -36,14 +36,14 @@ const getLucideIcon = (name: string) => {
 };
 
 export const ServicesGrid: React.FC<ServicesGridProps> = ({ onSelectModule }) => {
-  const { language, setActiveTab } = useApp();
+  const { language, setActiveTab, showNotificationToast } = useApp();
   const [services, setServices] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, 'explore_services'), (snapshot) => {
       const fetched = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      fetched.sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
+      fetched.sort((a: any, b: any) => (a.sortOrder || 99) - (b.sortOrder || 99));
       setServices(fetched);
       setLoading(false);
     }, (err) => {
@@ -68,7 +68,7 @@ export const ServicesGrid: React.FC<ServicesGridProps> = ({ onSelectModule }) =>
         <h3 className="text-[14px] font-bold text-zinc-900 dark:text-white">
           {language === 'kn' ? 'ಸೇವೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ' : 'Explore Services'}
         </h3>
-        <button className="text-[11px] font-semibold text-[#1B6B4F] dark:text-emerald-400">
+        <button onClick={() => showNotificationToast('Viewing all services')} className="text-[11px] font-semibold text-[#1B6B4F] dark:text-emerald-400">
           View All
         </button>
       </div>

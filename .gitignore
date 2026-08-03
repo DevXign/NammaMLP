@@ -43,3 +43,5 @@ Thumbs.db
 # Misc
 coverage/
 .nx/
+*.apk
+fix.js

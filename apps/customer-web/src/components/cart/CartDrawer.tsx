@@ -85,7 +85,7 @@ export const CartDrawer: React.FC = () => {
         }
 
         // 2. Send automatic EmailJS email to restaurant
-        await sendOrderEmail(restaurant, user, cart, grandTotal, selectedLocation);
+        // await sendOrderEmail(restaurant, user, cart, grandTotal, selectedLocation);
 
         // 3. Generate WhatsApp link for manual notify
         const waLink = getWhatsAppLink(restaurant, user, cart, grandTotal, selectedLocation);

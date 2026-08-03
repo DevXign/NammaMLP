@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { collection, query, where, onSnapshot, orderBy, limit } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
-import { ShoppingBag, Clock, CheckCircle2, ChevronRight, XCircle, MapPin, Phone } from 'lucide-react';
+import { ShoppingBag, Clock, CheckCircle2, ChevronRight, XCircle, MapPin, Phone, ArrowLeft } from 'lucide-react';
 
 const ORDER_STAGES = [
   { id: 'PENDING', label: 'Order Placed', desc: 'Waiting for restaurant' },
@@ -13,7 +13,7 @@ const ORDER_STAGES = [
 ];
 
 export const OrdersPage: React.FC = () => {
-  const { user, t } = useApp();
+  const { user, t, setActiveTab } = useApp();
   const [orders, setOrders] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -100,7 +100,13 @@ export const OrdersPage: React.FC = () => {
 
   return (
     <div className="px-4 py-6 pb-28 space-y-8 min-h-screen bg-zinc-50 dark:bg-zinc-950">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 mb-2">
+        <button 
+          onClick={() => setActiveTab('home')}
+          className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5 text-zinc-700 dark:text-zinc-300" />
+        </button>
         <ShoppingBag className="w-6 h-6 text-[#1B6B4F]" />
         <h1 className="text-xl font-extrabold text-zinc-900 dark:text-white">{t('orders') || 'My Orders'}</h1>
       </div>

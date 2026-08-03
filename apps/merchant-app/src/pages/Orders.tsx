@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuthStore } from '../store/useAuthStore';
 import { collection, query, where, onSnapshot, doc, updateDoc, orderBy, limit } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -11,6 +11,7 @@ export default function Orders() {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<OrderStatus>('PENDING');
+  const acknowledgedOrdersRef = useRef<Set<string>>(new Set());
 
   const tabs: { id: OrderStatus, label: string }[] = [
     { id: 'PENDING', label: 'New' },
@@ -23,7 +24,6 @@ export default function Orders() {
   useEffect(() => {
     if (!businessId) return;
 
-    // Use onSnapshot for real-time updates
     const q = query(
       collection(db, 'orders'),
       where('restaurantId', '==', businessId),
@@ -33,26 +33,26 @@ export default function Orders() {
     
     const timeoutId = setTimeout(() => {
       setLoading(false);
-      console.warn("Orders query timed out");
+      console.warn('Orders query timed out');
     }, 5000);
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
       clearTimeout(timeoutId);
       const ordersData: any[] = [];
+      
       snapshot.forEach((doc) => {
         ordersData.push({ id: doc.id, ...doc.data() });
       });
+
       setOrders(ordersData);
       setLoading(false);
     }, (error) => {
       console.error('Error fetching orders:', error);
-      // Fallback if missing index:
       if (error.message.includes('index')) {
         const fallbackQ = query(collection(db, 'orders'), where('restaurantId', '==', businessId), limit(50));
         onSnapshot(fallbackQ, (snap) => {
           const fallbackData: any[] = [];
           snap.forEach(d => fallbackData.push({ id: d.id, ...d.data() }));
-          // Sort manually
           fallbackData.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
           setOrders(fallbackData);
           setLoading(false);
@@ -79,14 +79,14 @@ export default function Orders() {
 
   const filteredOrders = orders.filter(o => o.status === activeTab);
 
-
   return (
     <div className="p-5 space-y-4">
+
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-xl font-black text-zinc-900 dark:text-white">Orders</h2>
+        <button onClick={() => useAuthStore.getState().setIsRinging(true)} className="bg-rose-500 text-white px-4 py-2 rounded-full font-bold text-sm shadow-xl animate-pulse">TEST ALARM</button>
       </div>
 
-      {/* Tabs */}
       <div className="flex overflow-x-auto no-scrollbar gap-2 pb-2">
         {tabs.map(tab => {
           const count = orders.filter(o => o.status === tab.id).length;
@@ -95,11 +95,7 @@ export default function Orders() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm shrink-0 transition-colors ${
-                isActive 
-                  ? 'bg-[#1B6B4F] text-white'
-                  : 'bg-white dark:bg-zinc-900 text-zinc-600 border border-zinc-200 dark:border-zinc-800'
-              }`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm shrink-0 transition-colors ${isActive ? 'bg-[#1B6B4F] text-white' : 'bg-white dark:bg-zinc-900 text-zinc-600 border border-zinc-200 dark:border-zinc-800'}`}
             >
               {tab.label}
               {count > 0 && (
@@ -112,7 +108,6 @@ export default function Orders() {
         })}
       </div>
 
-      {/* Order List */}
       <div className="space-y-4 pt-2">
         {loading ? (
           <div className="p-10 flex justify-center"><div className="w-8 h-8 rounded-full border-4 border-zinc-200 border-t-[#1B6B4F] animate-spin" /></div>
@@ -137,7 +132,6 @@ export default function Orders() {
                 </div>
               </div>
 
-              {/* Customer */}
               <div className="bg-zinc-50 dark:bg-zinc-950 rounded-xl p-3 mb-4 flex justify-between items-center">
                 <div>
                   <p className="font-bold text-sm text-zinc-900 dark:text-white">{order.customer?.name || 'Guest User'}</p>
@@ -148,7 +142,6 @@ export default function Orders() {
                 </a>
               </div>
 
-              {/* Items */}
               <div className="space-y-2 mb-5">
                 {order.items?.map((item: any, idx: number) => (
                   <div key={idx} className="flex justify-between text-sm">
@@ -161,7 +154,6 @@ export default function Orders() {
                 ))}
               </div>
 
-              {/* Actions based on tab */}
               {activeTab === 'PENDING' && (
                 <div className="flex gap-3">
                   <button onClick={() => updateOrderStatus(order.id, 'REJECTED')} className="flex-1 py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-sm flex justify-center items-center gap-2">

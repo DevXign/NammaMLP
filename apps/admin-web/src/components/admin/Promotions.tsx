@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Megaphone, Search, CheckCircle2, XCircle, Clock, ExternalLink, ShieldAlert, Image as ImageIcon } from 'lucide-react';
+import { Megaphone, Search, CheckCircle2, XCircle, Clock, ExternalLink, ShieldAlert, Image as ImageIcon, X } from 'lucide-react';
 
 export const Promotions: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'pending' | 'approved'>('pending');

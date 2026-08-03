@@ -49,8 +49,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         } as BannerSlide;
       });
       
-      // Only use live banners
-      setBanners(fetchedBanners.filter(b => b.enabled));
+      // Fallback to default banners if database has no active campaigns yet
+      const activeFetched = fetchedBanners.filter(b => b.enabled);
+      if (activeFetched.length > 0) {
+        setBanners(activeFetched);
+      } else {
+        setBanners(defaultBanners);
+      }
     }, (error) => {
       console.error("Error fetching live campaigns:", error);
     });

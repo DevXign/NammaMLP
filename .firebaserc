@@ -1,5 +1,21 @@
 {
   "projects": {
     "default": "nammamlp-2026"
-  }
+  },
+  "targets": {
+    "nammamlp-2026": {
+      "hosting": {
+        "admin": [
+          "nammamlp-admin"
+        ],
+        "customer": [
+          "nammamlp-customer"
+        ],
+        "merchant": [
+          "nammamlp-merchant"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }

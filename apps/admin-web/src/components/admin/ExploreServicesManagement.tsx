@@ -36,7 +36,7 @@ export const ExploreServicesManagement: React.FC = () => {
     const unsubscribe = onSnapshot(collection(db, 'explore_services'), async (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       // Sort by sortOrder
-      data.sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
+      data.sort((a: any, b: any) => (a.sortOrder || 99) - (b.sortOrder || 99));
       setServices(data);
       setLoading(false);
     }, (err) => {

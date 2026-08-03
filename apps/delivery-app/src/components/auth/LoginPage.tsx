@@ -105,7 +105,17 @@ export const LoginPage: React.FC = () => {
       await signInWithPopup(auth, googleProvider);
       setActiveTab('home');
     } catch (err: any) {
-      setErrorMsg(getFriendlyError(err.code));
+      if (
+        err.code === 'auth/popup-blocked' || 
+        err.code === 'auth/popup-closed-by-user' || 
+        err.code === 'auth/unauthorized-domain'
+      ) {
+        import('firebase/auth').then(({ signInWithRedirect }) => {
+          signInWithRedirect(auth!, googleProvider);
+        });
+      } else {
+        setErrorMsg(getFriendlyError(err.code));
+      }
     } finally {
       setIsLoading(false);
     }

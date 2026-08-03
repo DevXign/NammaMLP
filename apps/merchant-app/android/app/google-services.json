@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "559370401498",
+    "project_id": "nammamlp-2026",
+    "storage_bucket": "nammamlp-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:559370401498:android:fad58ec39e71a1020397e3",
+        "android_client_info": {
+          "package_name": "com.nammamlp.merchant"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "559370401498-49hmonufvlsj8mqquqlsbsen3j2gq379.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPQBa24BcU9gZK57gtzn7CJSMUSEgvIXI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "559370401498-49hmonufvlsj8mqquqlsbsen3j2gq379.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

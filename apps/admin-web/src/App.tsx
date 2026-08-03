@@ -25,6 +25,7 @@ import { PlatformSettings } from './components/admin/PlatformSettings';
 import { AdminRoles } from './components/admin/AdminRoles';
 import { BannerManagement } from './components/admin/BannerManagement';
 import { ExploreServicesManagement } from './components/admin/ExploreServicesManagement';
+import { AllCategoriesManager } from './components/admin/AllCategoriesManager';
 import { CMS } from './components/admin/CMS';
 import { ActivityLogs } from './components/admin/ActivityLogs';
 import { SystemHealth } from './components/admin/SystemHealth';
@@ -112,6 +113,7 @@ const AdminApp: React.FC = () => {
 
       {/* Platform Control */}
       {activeTab === 'explore_services' && <ExploreServicesManagement />}
+      {activeTab === 'all_categories' && <AllCategoriesManager />}
       {activeTab === 'location' && <LocationManagement />}
       {activeTab === 'modules' && <ModuleManagement />}
       {activeTab === 'feature_flags' && <FeatureFlags />}

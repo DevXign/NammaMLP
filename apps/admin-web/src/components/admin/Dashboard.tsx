@@ -285,7 +285,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ role }) => {
                     <Tooltip 
                       contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                       itemStyle={{ color: '#1B6B4F', fontWeight: 'bold' }}
-                      formatter={(value: number) => [`₹${value}`, 'Revenue']}
+                      formatter={(value: any) => [`₹${value}`, 'Revenue']}
                     />
                     <Area type="monotone" dataKey="revenue" stroke="#1B6B4F" strokeWidth={3} fillOpacity={1} fill="url(#colorRevenue)" />
                   </AreaChart>

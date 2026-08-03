@@ -48,6 +48,8 @@ const FoodDeliveryPage: React.FC = () => {
     t,
     restaurants,
     isRestaurantsLoading,
+    setActiveTab,
+    showNotificationToast,
   } = useApp();
   
   const [selectedCategory, setSelectedCategory] = React.useState('all');
@@ -76,8 +78,14 @@ const FoodDeliveryPage: React.FC = () => {
   return (
     <div className="pb-32 bg-zinc-50 dark:bg-zinc-950">
       {/* Food Delivery Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-zinc-900 sticky top-[60px] z-30 shadow-sm border-b border-zinc-100 dark:border-zinc-800">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center px-4 py-3 bg-white dark:bg-zinc-900 sticky top-[60px] z-30 shadow-sm border-b border-zinc-100 dark:border-zinc-800">
+        <button 
+          onClick={() => setActiveTab('home')}
+          className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors mr-1"
+        >
+          <ArrowLeft className="w-5 h-5 text-zinc-700 dark:text-zinc-300" />
+        </button>
+        <div className="flex items-center gap-2 flex-1">
            <span className="text-[18px]">🍽️</span>
            <h1 className="text-[16px] font-extrabold text-zinc-900 dark:text-white tracking-tight">
              {t('food')}
@@ -97,7 +105,7 @@ const FoodDeliveryPage: React.FC = () => {
         <div className="space-y-8 mt-6">
         {/* Featured Restaurants */}
         <section>
-          <SectionHeader title="Featured Restaurants" icon={Sparkles} />
+          <SectionHeader title="Featured Restaurants" icon={Sparkles} onViewAll={() => showNotificationToast('Viewing all Featured Restaurants')} />
           <div className="px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {featured.map(r => (
               <RestaurantCard key={r.id} restaurant={r} onSelect={(rest) => setActiveRestaurantId(rest.id)} />
@@ -107,7 +115,7 @@ const FoodDeliveryPage: React.FC = () => {
 
         {/* Recommended For You */}
         <section>
-          <SectionHeader title="Recommended For You" icon={Heart} />
+          <SectionHeader title="Recommended For You" icon={Heart} onViewAll={() => showNotificationToast('Viewing all Recommendations')} />
           <div className="flex gap-4 overflow-x-auto px-4 pb-4 no-scrollbar snap-x">
             {recommended.map(r => (
               <div key={r.id} className="w-[280px] shrink-0 snap-center">
@@ -119,7 +127,7 @@ const FoodDeliveryPage: React.FC = () => {
 
         {/* Trending Today */}
         <section>
-          <SectionHeader title="Trending Today" icon={Flame} />
+          <SectionHeader title="Trending Today" icon={Flame} onViewAll={() => showNotificationToast('Viewing all Trending')} />
           <div className="flex gap-4 overflow-x-auto px-4 pb-4 no-scrollbar snap-x">
             {trending.map(r => (
               <div key={r.id} className="w-[280px] shrink-0 snap-center">
@@ -132,7 +140,7 @@ const FoodDeliveryPage: React.FC = () => {
         {/* Best Offers */}
         {offers.length > 0 && (
           <section>
-            <SectionHeader title="Best Offers" icon={Tag} />
+            <SectionHeader title="Best Offers" icon={Tag} onViewAll={() => setActiveTab('offers')} />
             <div className="flex gap-4 overflow-x-auto px-4 pb-4 no-scrollbar snap-x">
               {offers.map(r => (
                 <div key={r.id} className="w-[280px] shrink-0 snap-center">
@@ -145,7 +153,7 @@ const FoodDeliveryPage: React.FC = () => {
 
         {/* Recently Added */}
         <section>
-          <SectionHeader title="Recently Added" icon={Zap} />
+          <SectionHeader title="Recently Added" icon={Zap} onViewAll={() => showNotificationToast('Viewing all Recently Added')} />
           <div className="flex gap-4 overflow-x-auto px-4 pb-4 no-scrollbar snap-x">
             {recentlyAdded.map(r => (
               <div key={r.id} className="w-[280px] shrink-0 snap-center">
@@ -157,7 +165,7 @@ const FoodDeliveryPage: React.FC = () => {
 
         {/* Nearby Restaurants */}
         <section>
-          <SectionHeader title="Nearby Restaurants" icon={Globe} />
+          <SectionHeader title="Nearby Restaurants" icon={Globe} onViewAll={() => showNotificationToast('Viewing all Nearby')} />
           <div className="px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {nearby.map(r => (
               <RestaurantCard key={r.id} restaurant={r} onSelect={(rest) => setActiveRestaurantId(rest.id)} />
@@ -332,10 +340,20 @@ const MainContent: React.FC = () => {
   if (activeTab === 'offers') {
     return (
       <div className="px-4 py-4 pb-20 space-y-4">
-        <div className="bg-[#1B6B4F] rounded-2xl p-5 text-white">
-          <Tag className="w-7 h-7 mb-2" />
-          <h1 className="text-lg font-extrabold">{t('specialOffers')}</h1>
-          <p className="text-[11px] mt-1 text-white/80">Exclusive town discounts for Mahalingapura</p>
+        <div className="flex items-center gap-2 mb-2">
+           <button 
+             onClick={() => setActiveTab('home')}
+             className="w-10 h-10 rounded-full bg-white dark:bg-zinc-800 flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-700 shadow-sm transition-colors shrink-0"
+           >
+             <ArrowLeft className="w-5 h-5 text-zinc-700 dark:text-zinc-300" />
+           </button>
+           <div className="bg-[#1B6B4F] rounded-2xl p-4 text-white flex-1 flex items-center gap-3">
+             <Tag className="w-6 h-6" />
+             <div>
+               <h1 className="text-[15px] font-extrabold leading-tight">{t('specialOffers')}</h1>
+               <p className="text-[10px] mt-0.5 text-white/80">Exclusive town discounts</p>
+             </div>
+           </div>
         </div>
         {restaurants.map((r: Restaurant) => (
           <RestaurantCard key={r.id} restaurant={r} onSelect={(rest) => setActiveRestaurantId(rest.id)} />

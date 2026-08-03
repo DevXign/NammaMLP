@@ -6,7 +6,10 @@ import { db } from '../../lib/firebase';
 export const AdsManager: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'active' | 'pending' | 'completed'>('active');
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const [campaigns, setCampaigns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,17 +42,22 @@ export const AdsManager: React.FC = () => {
     return () => unsubscribe();
   }, []);
 
-  const filteredCampaigns = campaigns.filter(c => 
-    c.status === activeTab && 
-    c.title?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredCampaigns = campaigns.filter(c => {
+    const matchesTab = c.status === activeTab;
+    const matchesSearch = c.title?.toLowerCase().includes(searchTerm.toLowerCase());
+    const cCategory = c.category || 'General';
+    const matchesCategory = selectedCategory === 'All' || cCategory.toLowerCase() === selectedCategory.toLowerCase();
+    return matchesTab && matchesSearch && matchesCategory;
+  });
 
   const handleCreate = async () => {
     if (!newTitle) return;
     try {
       await addDoc(collection(db, 'campaigns'), {
         title: newTitle,
+        headline: { en: newTitle, kn: newTitle },
         type: newPlacement,
+        placement: newPlacement,
         category: newCategory,
         status: 'active',
         owner: 'Platform',
@@ -58,18 +66,57 @@ export const AdsManager: React.FC = () => {
         startDate: newStartDate,
         endDate: newEndDate,
         image: newImage,
+        mediaUrl: newImage,
         createdAt: serverTimestamp()
       });
       setIsCreateModalOpen(false);
       // Reset form
-      setNewTitle('');
-      setNewPlacement('General / All');
-      setNewCategory('General');
-      setNewStartDate('');
-      setNewEndDate('');
+      resetForm();
     } catch (e) {
       console.error("Error adding campaign", e);
     }
+  };
+
+  const handleEditClick = (campaign: any) => {
+    setEditingId(campaign.id);
+    setNewTitle(campaign.title || '');
+    setNewPlacement(campaign.type || campaign.placement || 'General / All');
+    setNewCategory(campaign.category || 'General');
+    setNewStartDate(campaign.startDate || '');
+    setNewEndDate(campaign.endDate || '');
+    setNewImage(campaign.image || campaign.mediaUrl || '');
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingId || !newTitle) return;
+    try {
+      await updateDoc(doc(db, 'campaigns', editingId), {
+        title: newTitle,
+        'headline.en': newTitle,
+        'headline.kn': newTitle,
+        type: newPlacement,
+        placement: newPlacement,
+        category: newCategory,
+        startDate: newStartDate,
+        endDate: newEndDate,
+        image: newImage,
+        mediaUrl: newImage,
+      });
+      setIsEditModalOpen(false);
+      resetForm();
+    } catch (e) {
+      console.error("Error updating campaign", e);
+    }
+  };
+
+  const resetForm = () => {
+    setNewTitle('');
+    setNewPlacement('General / All');
+    setNewCategory('General');
+    setNewStartDate('');
+    setNewEndDate('');
+    setEditingId(null);
   };
 
   const handleUpdateStatus = async (id: string, newStatus: string) => {
@@ -103,7 +150,10 @@ export const AdsManager: React.FC = () => {
           <p className="text-sm text-zinc-500">Manage all platform marketing, banners, and business promotions.</p>
         </div>
         <button 
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={() => {
+            resetForm();
+            setIsCreateModalOpen(true);
+          }}
           className="flex items-center gap-2 px-4 py-2 bg-[#1B6B4F] text-white rounded-xl text-sm font-bold shadow-sm hover:bg-[#15543e] transition-colors whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
@@ -172,15 +222,30 @@ export const AdsManager: React.FC = () => {
               </button>
             ))}
           </div>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-            <input 
-              type="text" 
-              placeholder="Search campaigns..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 pr-4 py-2 border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B6B4F] w-full sm:w-64 text-zinc-900 dark:text-white"
-            />
+          <div className="flex items-center gap-3">
+            <select 
+              value={selectedCategory} 
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="px-3 py-2 border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B6B4F] text-zinc-900 dark:text-white"
+            >
+              <option value="All">All Categories</option>
+              <option value="food">Food</option>
+              <option value="quickmart">QuickMart</option>
+              <option value="pharmacy">Pharmacy</option>
+              <option value="services">Services</option>
+              <option value="festival">Festival</option>
+              <option value="general">General</option>
+            </select>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+              <input 
+                type="text" 
+                placeholder="Search campaigns..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9 pr-4 py-2 border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#1B6B4F] w-full sm:w-64 text-zinc-900 dark:text-white"
+              />
+            </div>
           </div>
         </div>
 
@@ -223,7 +288,7 @@ export const AdsManager: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{campaign.type}</span>
+                      <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{campaign.placement || campaign.type || 'General / All'}</span>
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm text-zinc-900 dark:text-white">{campaign.startDate}</div>
@@ -251,6 +316,9 @@ export const AdsManager: React.FC = () => {
                         </div>
                       ) : (
                         <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button onClick={() => handleEditClick(campaign)} className="p-2 text-zinc-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="Edit Campaign">
+                            <Edit2 className="w-4 h-4" />
+                          </button>
                           <button onClick={() => handleUpdateStatus(campaign.id, 'completed')} className="p-2 text-zinc-400 hover:text-[#1B6B4F] hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded-lg transition-colors" title="Complete Campaign">
                             <CheckCircle2 className="w-4 h-4" />
                           </button>
@@ -362,6 +430,107 @@ export const AdsManager: React.FC = () => {
                 className="px-6 py-2.5 text-sm font-bold text-white bg-[#1B6B4F] hover:bg-[#15543e] rounded-xl transition-colors shadow-sm disabled:opacity-50"
               >
                 Launch Campaign
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* Edit Campaign Modal */}
+      {isEditModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl border border-zinc-200 dark:border-zinc-800 flex flex-col max-h-[90vh]">
+            
+            <div className="flex items-center justify-between p-6 border-b border-zinc-100 dark:border-zinc-800">
+              <h3 className="text-xl font-black text-zinc-900 dark:text-white flex items-center gap-2">
+                <Edit2 className="w-6 h-6 text-[#1B6B4F]" />
+                Edit Campaign
+              </h3>
+              <button 
+                onClick={() => { setIsEditModalOpen(false); resetForm(); }}
+                className="p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-6">
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">Campaign Title</label>
+                  <input type="text" value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="e.g. Monsoon Mega Sale" className="w-full px-4 py-2.5 bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B6B4F] text-zinc-900 dark:text-white" />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">Placement Type</label>
+                    <select value={newPlacement} onChange={e => setNewPlacement(e.target.value)} className="w-full px-4 py-2.5 bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B6B4F] text-zinc-900 dark:text-white">
+                      <option>General / All</option>
+                      <option>Food Delivery</option>
+                      <option>QuickMart</option>
+                      <option>Pharmacy</option>
+                      <option>Services</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">Module Category</label>
+                    <select value={newCategory} onChange={e => setNewCategory(e.target.value)} className="w-full px-4 py-2.5 bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B6B4F] text-zinc-900 dark:text-white">
+                      <option>General / All</option>
+                      <option>Food Delivery</option>
+                      <option>QuickMart</option>
+                      <option>Pharmacy</option>
+                      <option>Services</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">Start Date</label>
+                    <input type="date" value={newStartDate} onChange={e => setNewStartDate(e.target.value)} className="w-full px-4 py-2.5 bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B6B4F] text-zinc-900 dark:text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">End Date</label>
+                    <input type="date" value={newEndDate} onChange={e => setNewEndDate(e.target.value)} className="w-full px-4 py-2.5 bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B6B4F] text-zinc-900 dark:text-white" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">Target Action URL (Optional)</label>
+                  <input type="text" placeholder="https://..." className="w-full px-4 py-2.5 bg-zinc-50 dark:bg-black border border-zinc-200 dark:border-zinc-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B6B4F] text-zinc-900 dark:text-white" />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">Ad Creative</label>
+                  <div className="border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl p-8 text-center hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors cursor-pointer flex flex-col items-center justify-center gap-3 group">
+                    <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-900/20 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Upload className="w-6 h-6 text-[#1B6B4F]" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-zinc-900 dark:text-white">Click to upload new image</p>
+                      <p className="text-xs text-zinc-500 mt-1">Leave empty to keep existing image</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div className="p-6 border-t border-zinc-100 dark:border-zinc-800 flex justify-end gap-3 bg-zinc-50 dark:bg-zinc-900/50 shrink-0">
+              <button 
+                onClick={() => { setIsEditModalOpen(false); resetForm(); }}
+                className="px-6 py-2.5 text-sm font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-xl transition-colors"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={handleSaveEdit}
+                disabled={!newTitle}
+                className="px-6 py-2.5 text-sm font-bold text-white bg-[#1B6B4F] hover:bg-[#15543e] rounded-xl transition-colors shadow-sm disabled:opacity-50"
+              >
+                Save Changes
               </button>
             </div>
 

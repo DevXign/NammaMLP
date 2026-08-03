@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ArrowLeft, Mail, Lock, User as UserIcon, Smartphone, Eye, EyeOff } from 'lucide-react';
 import { auth, googleProvider } from '../../lib/firebase';
@@ -7,7 +7,8 @@ import {
   createUserWithEmailAndPassword, 
   signInWithPopup, 
   updateProfile,
-  sendPasswordResetEmail 
+  sendPasswordResetEmail,
+  getRedirectResult
 } from 'firebase/auth';
 
 // Make Firebase error messages user-friendly
@@ -22,7 +23,8 @@ const getFriendlyError = (code: string): string => {
     case 'auth/too-many-requests': return 'Too many attempts. Please try again later.';
     case 'auth/popup-closed-by-user': return 'Google sign-in was cancelled.';
     case 'auth/network-request-failed': return 'Network error. Check your connection.';
-    default: return 'Something went wrong. Please try again.';
+    case 'auth/operation-not-allowed': return 'Google Sign-In is DISABLED in Firebase Console. Please enable it.';
+    default: return `Error: ${code}`;
   }
 };
 
@@ -42,6 +44,23 @@ export const LoginPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  // Handle redirect result if user comes back from Google redirect
+  useEffect(() => {
+    if (!auth) return;
+    
+    const checkRedirect = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result) {
+          setActiveTab('home');
+        }
+      } catch (err: any) {
+        setErrorMsg(getFriendlyError(err.code || ''));
+      }
+    };
+    checkRedirect();
+  }, [auth, setActiveTab]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,7 +124,19 @@ export const LoginPage: React.FC = () => {
       await signInWithPopup(auth, googleProvider);
       setActiveTab('home');
     } catch (err: any) {
-      setErrorMsg(getFriendlyError(err.code));
+      if (
+        err.code === 'auth/popup-blocked' || 
+        err.code === 'auth/popup-closed-by-user' || 
+        err.code === 'auth/unauthorized-domain'
+      ) {
+        import('firebase/auth').then(({ signInWithRedirect }) => {
+          signInWithRedirect(auth!, googleProvider).catch((redirectErr) => {
+             setErrorMsg(getFriendlyError(redirectErr.code));
+          });
+        });
+      } else {
+        setErrorMsg(getFriendlyError(err.code));
+      }
     } finally {
       setIsLoading(false);
     }

@@ -18,9 +18,13 @@ export const HeroCarousel: React.FC<{ compact?: boolean, placement?: string }> =
     if (!b.enabled) return false;
     // Default banners in defaultBanners might not have placement, treat them as General
     const bPlacement = b.placement || 'General / All';
+    
+    // If the carousel is on the Homepage (General / All), show ALL active banners
     if (placement === 'General / All') {
-      return bPlacement === 'General / All' || bPlacement === 'Homepage Banner'; // also include Homepage Banner for General
+      return true; 
     }
+    
+    // Otherwise, strictly filter by the current page's specific placement ONLY
     return bPlacement === placement;
   });
   
@@ -103,7 +107,10 @@ export const HeroCarousel: React.FC<{ compact?: boolean, placement?: string }> =
 
       {/* "View All" link */}
       <div className="flex justify-end mt-1.5">
-        <button className="text-[11px] font-semibold text-[#1B6B4F] dark:text-emerald-400">
+        <button 
+          onClick={(e) => { e.stopPropagation(); setActiveTab('offers'); }}
+          className="text-[11px] font-semibold text-[#1B6B4F] dark:text-emerald-400"
+        >
           View All →
         </button>
       </div>

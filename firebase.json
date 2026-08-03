@@ -10,5 +10,25 @@
       "firebase-debug.log",
       "firebase-debug.*.log"
     ]
-  }
+  },
+  "hosting": [
+    {
+      "target": "admin",
+      "public": "apps/admin-web/dist",
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    },
+    {
+      "target": "customer",
+      "public": "apps/customer-web/dist",
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    },
+    {
+      "target": "merchant",
+      "public": "apps/merchant-app/dist",
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    }
+  ]
 }

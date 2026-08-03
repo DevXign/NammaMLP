@@ -26,7 +26,8 @@ import {
   RefreshCw,
   Edit2,
   Plus,
-  Trash2
+  Trash2,
+  ArrowLeft
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -37,7 +38,7 @@ const MOCK_ADDRESSES = [
 ];
 
 export const ProfileDashboard: React.FC = () => {
-  const { user, logout, language, setLanguage, theme, toggleTheme, restaurants } = useApp();
+  const { user, logout, language, setLanguage, theme, toggleTheme, restaurants, setActiveTab, showNotificationToast } = useApp();
   const [liveOrders, setLiveOrders] = useState<any[]>([]);
 
   useEffect(() => {
@@ -85,6 +86,12 @@ export const ProfileDashboard: React.FC = () => {
         
         <div className="flex items-center justify-between relative z-10">
           <div className="flex items-center gap-4">
+            <button 
+              onClick={() => setActiveTab('home')}
+              className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-md border border-white/20 hover:bg-white/20 transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5 text-white" />
+            </button>
             <div className="w-16 h-16 rounded-full bg-white text-[#1B6B4F] font-black text-2xl flex items-center justify-center shadow-md border-2 border-white/20">
               {user?.name ? user.name.charAt(0).toUpperCase() : 'M'}
             </div>
@@ -113,7 +120,7 @@ export const ProfileDashboard: React.FC = () => {
         </div>
 
         {/* 3. My Addresses */}
-        <Section title="My Addresses" action="Add New">
+        <Section title="My Addresses" action="Add New" onActionClick={() => showNotificationToast('Add Address coming soon')}>
           <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 snap-x">
             {MOCK_ADDRESSES.map((addr) => (
               <div key={addr.id} className="w-[260px] shrink-0 snap-center bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-zinc-100 dark:border-zinc-800 shadow-sm relative group">
@@ -137,7 +144,7 @@ export const ProfileDashboard: React.FC = () => {
         </Section>
 
         {/* 4. Recent Orders */}
-        <Section title="Recent Orders" action="View All">
+        <Section title="Recent Orders" action="View All" onActionClick={() => setActiveTab('orders')}>
           <div className="space-y-3">
             {liveOrders.map((order) => {
               const restaurant = restaurants.find(r => r.id === order.restaurantId);
@@ -262,11 +269,11 @@ const StatCard = ({ icon: Icon, label, value, color, sub }: any) => (
   </div>
 );
 
-const Section = ({ title, action, children }: { title: string, action?: string, children: React.ReactNode }) => (
+const Section = ({ title, action, onActionClick, children }: { title: string, action?: string, onActionClick?: () => void, children: React.ReactNode }) => (
   <div className="pt-2">
     <div className="flex justify-between items-center mb-3 px-1">
       <h3 className="font-black text-zinc-900 dark:text-white text-lg">{title}</h3>
-      {action && <button className="text-xs font-bold text-[#1B6B4F] dark:text-emerald-400">{action}</button>}
+      {action && <button onClick={onActionClick} className="text-xs font-bold text-[#1B6B4F] dark:text-emerald-400">{action}</button>}
     </div>
     {children}
   </div>
